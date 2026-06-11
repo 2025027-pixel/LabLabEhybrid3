@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LabLAbE AI Hybrid — 어디 버려?</title>
+  <style>
+    :root{
+      --bg:#071017;--panel:#0e1d29;--panel2:#102738;--line:#214256;--txt:#e8f7ff;--muted:#9dc2d3;
+      --accent:#54f0e0;--accent2:#8ae8ff;--red:#ff6464;--orange:#ffb861;--yellow:#ffe072;--blue:#78b7ff;--green:#80f2ae;--purple:#cda5ff;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--txt);
+      background: radial-gradient(1200px 700px at 15% 0%,rgba(84,240,224,.18),transparent 60%),
+                  radial-gradient(900px 600px at 90% 10%,rgba(120,183,255,.13),transparent 60%),
+                  linear-gradient(180deg,#061018 0%,#0a1118 100%);
+    }
+    .wrap{max-width:1180px;margin:0 auto;padding:28px 18px 42px}
+    header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;margin-bottom:20px}
+    .brand h1{margin:0;font-size:clamp(28px,4vw,46px);letter-spacing:-.04em;line-height:1.02}
+    .brand p{margin:10px 0 0;color:var(--muted);line-height:1.55;font-size:15px;max-width:760px}
+    .badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(84,240,224,.4);background:rgba(84,240,224,.08);color:#bffaf4;padding:7px 11px;border-radius:999px;font-weight:700;font-size:13px;margin-bottom:10px}
+    .statusTop{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:250px}
+    .pill{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;padding:7px 10px;color:var(--muted);font-size:12px;font-weight:700}
+    .pill.on{color:#001a18;background:var(--accent);border-color:transparent}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+    @media(max-width:900px){header{display:block}.statusTop{justify-content:flex-start;margin-top:14px}.grid{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,rgba(16,39,56,.92),rgba(11,23,33,.92));border:1px solid rgba(138,232,255,.16);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+    .cardHead{padding:16px 18px;border-bottom:1px solid rgba(138,232,255,.14);display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .cardHead h2{font-size:16px;margin:0;letter-spacing:-.02em}.cardHead span{color:var(--muted);font-size:12px}
+    .chat{height:580px;overflow:auto;padding:18px;scroll-behavior:smooth;background:linear-gradient(180deg,rgba(255,255,255,.015),rgba(255,255,255,0))}
+    .msg{display:flex;margin-bottom:14px;gap:10px;align-items:flex-start}.msg.user{justify-content:flex-end}.bubble{max-width:86%;padding:13px 14px;border-radius:18px;line-height:1.55;font-size:14px;white-space:pre-wrap;border:1px solid rgba(255,255,255,.08)}
+    .bot .bubble{background:rgba(255,255,255,.045);border-top-left-radius:6px}.user .bubble{background:rgba(84,240,224,.18);border-color:rgba(84,240,224,.25);border-top-right-radius:6px}.avatar{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:rgba(84,240,224,.14);border:1px solid rgba(84,240,224,.2);flex:0 0 auto}.user .avatar{display:none}
+    .composer{padding:14px;border-top:1px solid rgba(138,232,255,.14);display:flex;gap:10px;background:rgba(3,10,15,.35)}
+    input,textarea,select{width:100%;border:1px solid rgba(138,232,255,.2);background:#081722;color:var(--txt);border-radius:14px;padding:12px 13px;font:inherit;outline:none} input:focus,textarea:focus,select:focus{border-color:rgba(84,240,224,.7);box-shadow:0 0 0 3px rgba(84,240,224,.1)}
+    button{border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--accent);color:#04211f;transition:.15s;white-space:nowrap}button:hover{transform:translateY(-1px);filter:brightness(1.05)}button.secondary{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid rgba(138,232,255,.18)}button.danger{background:rgba(255,100,100,.18);color:#ffd7d7;border:1px solid rgba(255,100,100,.25)}button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+    .side{display:grid;gap:18px}.section{padding:16px 18px}.section h3{margin:0 0 10px;font-size:15px}.help{color:var(--muted);font-size:13px;line-height:1.55;margin:8px 0}.settings{display:grid;gap:10px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.row{grid-template-columns:1fr}.composer{display:block}.composer button{width:100%;margin-top:8px}}
+    .switchLine{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid rgba(138,232,255,.12);background:rgba(255,255,255,.025);border-radius:14px;padding:11px 12px}.switchLine strong{font-size:13px}.switchLine small{display:block;color:var(--muted);margin-top:3px;line-height:1.35}.switch{position:relative;width:48px;height:28px;flex:0 0 auto}.switch input{display:none}.slider{position:absolute;cursor:pointer;inset:0;background:#243849;border-radius:999px;transition:.2s}.slider:before{content:"";position:absolute;height:22px;width:22px;left:3px;top:3px;background:#d7e8ef;border-radius:50%;transition:.2s} .switch input:checked + .slider{background:var(--accent)}.switch input:checked + .slider:before{transform:translateX(20px);background:#05211f}
+    .resultBox{border-radius:16px;padding:13px 14px;margin:10px 0;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04)}.resultBox h4{margin:0 0 6px;font-size:14px}.resultBox p{margin:5px 0;color:#d9eef6}.organic{border-color:rgba(255,100,100,.35);background:rgba(255,100,100,.1)}.acid{border-color:rgba(255,224,114,.38);background:rgba(255,224,114,.09)}.inorganic{border-color:rgba(120,183,255,.38);background:rgba(120,183,255,.1)}.solid{border-color:rgba(205,165,255,.4);background:rgba(205,165,255,.1)}.dangerMix,.unknown{border-color:rgba(255,184,97,.42);background:rgba(255,184,97,.1)}.safe{border-color:rgba(128,242,174,.35);background:rgba(128,242,174,.08)}
+    .tag{display:inline-flex;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:12px;margin:3px;color:#dceff6}.tag.red{background:rgba(255,100,100,.15);border-color:rgba(255,100,100,.25)}.tag.yellow{background:rgba(255,224,114,.12);border-color:rgba(255,224,114,.25)}.tag.blue{background:rgba(120,183,255,.13);border-color:rgba(120,183,255,.25)}.tag.green{background:rgba(128,242,174,.11);border-color:rgba(128,242,174,.23)}.tag.purple{background:rgba(205,165,255,.12);border-color:rgba(205,165,255,.24)}
+    .mini{font-size:12px;color:var(--muted)}.links a{color:#9cf6ee;text-decoration:none;display:inline-block;margin:3px 8px 3px 0;font-size:12px}.links a:hover{text-decoration:underline}.log{max-height:210px;overflow:auto}.logItem{border:1px solid rgba(138,232,255,.12);border-radius:12px;padding:10px;margin:8px 0;background:rgba(255,255,255,.035);font-size:12px;color:#d8edf5}.warn{border:1px solid rgba(255,184,97,.35);background:rgba(255,184,97,.1);border-radius:14px;padding:12px;color:#ffe7c4;font-size:13px;line-height:1.5}.smallBtn{padding:8px 10px;border-radius:10px;font-size:12px}.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:2px 6px;border-radius:7px}.loading{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:b 1s infinite alternate}.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}@keyframes b{to{opacity:.25;transform:translateY(-3px)}}
+    details{border:1px solid rgba(138,232,255,.12);border-radius:14px;padding:10px;background:rgba(255,255,255,.025)}summary{cursor:pointer;font-weight:800;font-size:13px}.code{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:#c8e9f2;background:#06121a;border-radius:10px;padding:10px;overflow:auto;max-height:230px;margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="badge">🧪 LabLAbE AI Hybrid</div>
+        <h1>어디 버려?</h1>
+        <p>규칙 기반 1차 판정 → PubChem 실시간 조회 → 애매한 물질은 선택한 AI API(OpenAI GPT 또는 Google Gemini)로 넘기는 하이브리드 화학 폐기물 안내 챗봇입니다. 최종 배출은 반드시 소속 학교·연구실 안전관리자와 MSDS를 확인하세요.</p>
+      </div>
+      <div class="statusTop">
+        <span class="pill on">GitHub Pages 가능</span>
+        <span class="pill" id="pubchemPill">PubChem 대기</span>
+        <span class="pill" id="gptPill">AI 미연결</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main class="card">
+        <div class="cardHead">
+          <h2>AI 챗봇 판정</h2>
+          <span>규칙 · PubChem · AI fallback</span>
+        </div>
+        <div class="chat" id="chat"></div>
+        <div class="composer">
+          <input id="input" placeholder="예: 아세톤 / 묽은 질산 / 갈색 반응 혼합물 / 질산 + 에탄올" autocomplete="off" />
+          <button id="sendBtn">판정</button>
+        </div>
+      </main>
+
+      <aside class="side">
+        <section class="card">
+          <div class="cardHead"><h2>연결 설정</h2><span>API 키는 HTML에 저장하지 않음</span></div>
+          <div class="section settings">
+            <div class="switchLine">
+              <div><strong>PubChem 실시간 조회</strong><small>분자식, IUPAC명, GHS 위험성 정보를 가져옵니다.</small></div>
+              <label class="switch"><input id="usePubChem" type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="switchLine">
+              <div><strong>애매하면 AI 보조판정 호출</strong><small>OpenAI GPT 또는 Google Gemini 중 선택한 모델을 호출합니다.</small></div>
+              <label class="switch"><input id="useGPT" type="checkbox" checked><span class="slider"></span></label>
+            </div>
+            <div class="row">
+              <select id="llmProvider">
+                <option value="openai">OpenAI GPT</option>
+                <option value="gemini">Google Gemini</option>
+              </select>
+              <select id="llmMode">
+                <option value="auto">애매할 때만</option>
+                <option value="always">항상 AI 검토</option>
+                <option value="off">AI 끄기</option>
+              </select>
+            </div>
+            <input id="model" value="gpt-4o-mini" placeholder="선택 모델: gpt-4o-mini 또는 gemini-2.5-flash" />
+            <input id="openaiKey" type="password" placeholder="OpenAI API Key 입력: sk-..." />
+            <input id="geminiKey" type="password" placeholder="Gemini API Key 입력: AIza..." />
+            <div class="row">
+              <button class="secondary smallBtn" id="saveKeyBtn">선택한 키 임시 저장</button>
+              <button class="danger smallBtn" id="clearKeyBtn">키 지우기</button>
+            </div>
+            <div class="warn">OpenAI 키와 Gemini 키는 서로 호환되지 않습니다. GPT를 선택하면 OpenAI 키를, Gemini를 선택하면 Google AI Studio의 Gemini 키를 입력하세요. 공개 GitHub 저장소에 API 키를 절대 적어 넣지 말고, 실제 공개 서비스는 서버리스 프록시로 키를 숨기는 방식이 더 안전합니다.</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHead"><h2>테스트 예시</h2><span>클릭하면 입력</span></div>
+          <div class="section">
+            <button class="secondary smallBtn sample">아세톤과 에탄올 혼합물</button>
+            <button class="secondary smallBtn sample">묽은 질산 용액</button>
+            <button class="secondary smallBtn sample">수산화나트륨 펠렛</button>
+            <button class="secondary smallBtn sample">질산 + 에탄올</button>
+            <button class="secondary smallBtn sample">갈색 반응 혼합물</button>
+            <button class="secondary smallBtn sample">무슨 침전물인지 모르는 고체 찌꺼기</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHead"><h2>배출 라벨 로그</h2><span id="logCount">0건</span></div>
+          <div class="section">
+            <div class="log" id="log"></div>
+            <div class="row" style="margin-top:10px">
+              <button class="secondary smallBtn" id="copyLogBtn">라벨 복사</button>
+              <button class="danger smallBtn" id="clearLogBtn">로그 삭제</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="cardHead"><h2>출처 확인</h2><span>실제 URL</span></div>
+          <div class="section links">
+            <a href="https://pubchem.ncbi.nlm.nih.gov/docs/pug-rest" target="_blank" rel="noreferrer">PubChem PUG-REST</a>
+            <a href="https://pubchem.ncbi.nlm.nih.gov/docs/pug-view" target="_blank" rel="noreferrer">PubChem PUG-View</a>
+            <a href="https://pubchem.ncbi.nlm.nih.gov/ghs/" target="_blank" rel="noreferrer">PubChem GHS</a>
+            <a href="https://msds.kosha.or.kr/MSDSInfo/kcic/english/msdssearch.do" target="_blank" rel="noreferrer">KOSHA MSDS 검색</a>
+            <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API" target="_blank" rel="noreferrer">MDN Fetch API</a>
+            <a href="https://platform.openai.com/" target="_blank" rel="noreferrer">OpenAI Platform</a>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">Google AI Studio API Key</a>
+            <a href="https://ai.google.dev/gemini-api/docs" target="_blank" rel="noreferrer">Gemini API Docs</a>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+<script>
+const $ = (id)=>document.getElementById(id);
+const chat = $('chat'), input = $('input'), sendBtn = $('sendBtn');
+const logEl = $('log'), logCount = $('logCount');
+const pubchemPill = $('pubchemPill'), gptPill = $('gptPill');
+let wasteLog = [];
+
+const alias = {
+  '아세톤':'acetone','에탄올':'ethanol','메탄올':'methanol','이소프로판올':'isopropanol','ipa':'isopropanol','dcm':'dichloromethane','디클로로메탄':'dichloromethane','클로로포름':'chloroform','헥산':'hexane','톨루엔':'toluene','벤젠':'benzene','에틸아세테이트':'ethyl acetate','초산에틸':'ethyl acetate',
+  '질산':'nitric acid','염산':'hydrochloric acid','황산':'sulfuric acid','인산':'phosphoric acid','아세트산':'acetic acid','초산':'acetic acid','수산화나트륨':'sodium hydroxide','가성소다':'sodium hydroxide','수산화칼륨':'potassium hydroxide',
+  '황산구리':'copper sulfate','염화나트륨':'sodium chloride','염화철':'iron chloride','질산은':'silver nitrate','과산화수소':'hydrogen peroxide','암모니아':'ammonia','차아염소산나트륨':'sodium hypochlorite','락스':'sodium hypochlorite',
+  '시안화나트륨':'sodium cyanide','황화나트륨':'sodium sulfide','실리카겔':'silica gel','아가로스':'agarose','필터지':'filter paper'
+};
+
+const known = [
+  {keys:['acetone','아세톤','ethanol','에탄올','methanol','메탄올','isopropanol','ipa','dcm','디클로로메탄','chloroform','클로로포름','hexane','헥산','toluene','톨루엔','benzene','벤젠','ethyl acetate','에틸아세테이트','초산에틸'], type:'organic', label:'유기 폐액', confidence:.92, reason:'유기용매 또는 탄소 기반 유기물 키워드가 감지됨'},
+  {keys:['nitric acid','질산','hydrochloric acid','염산','sulfuric acid','황산','phosphoric acid','인산','acetic acid','아세트산','초산'], type:'acid', label:'산성 폐액', confidence:.90, reason:'산성 물질 또는 산성 수용액 키워드가 감지됨'},
+  {keys:['copper sulfate','황산구리','sodium chloride','염화나트륨','silver nitrate','질산은','iron chloride','염화철','ammonium chloride','염화암모늄'], type:'inorganic', label:'무기 폐액', confidence:.84, reason:'무기염 또는 금속염 수용액 키워드가 감지됨'},
+  {keys:['sodium hydroxide','수산화나트륨','potassium hydroxide','수산화칼륨','naoh','koh'], type:'inorganic', label:'무기/염기성 폐액 또는 고체 전용 수거', confidence:.80, reason:'강염기성 무기물 키워드가 감지됨'},
+  {keys:['silica gel','실리카겔','filter paper','필터지','agarose','아가로스','pellet','펠렛','precipitate','침전물','solid','고체','gel','겔','찌꺼기'], type:'solid', label:'고체·유동성 폐기물', confidence:.78, reason:'고체, 겔, 필터지, 침전물 등 액체 폐액통에 바로 넣기 어려운 성상 키워드가 감지됨'}
+];
+
+const vagueWords = ['미지','모르는','불명','찌꺼기','갈색','반응 혼합물','혼합 폐수','세척액','reaction mixture','unknown','mixture','residue','waste','sample','시료'];
+const organicWords = ['ethanol','methanol','acetone','alcohol','solvent','organic','유기','에탄올','메탄올','아세톤','용매','dcm','ether','toluene','hexane'];
+const oxidizingAcidWords = ['nitric acid','질산','perchloric acid','과염소산','chromic acid','크롬산'];
+const acidWords = ['acid','산','염산','질산','황산','hydrochloric','nitric','sulfuric','acetic'];
+const bleachWords = ['bleach','hypochlorite','차아염소산','락스'];
+const ammoniaWords = ['ammonia','ammonium','암모니아','암모늄'];
+const cyanideWords = ['cyanide','시안화'];
+const sulfideWords = ['sulfide','황화'];
+
+function normalize(text){
+  let s = (text||'').trim().toLowerCase();
+  Object.keys(alias).sort((a,b)=>b.length-a.length).forEach(k=>{ s = s.replaceAll(k.toLowerCase(), alias[k].toLowerCase()); });
+  return s;
+}
+function includesAny(s, arr){ return arr.some(x=>s.includes(x.toLowerCase())); }
+function extractComponents(text){
+  const raw = text.split(/\s*(?:\+|,|\/|와|과|및|하고|랑|and)\s*/i).map(x=>x.trim()).filter(Boolean);
+  return raw.length ? raw : [text.trim()];
+}
+function cleanChemicalName(name){
+  let q = normalize(name).replace(/\s+/g,' ').trim();
+  q = q.replace(/\b(dilute|concentrated|aqueous|solution|mixture|waste|residue|sample|unknown|solid|powder|pellet|gel)\b/gi,' ');
+  q = q.replace(/묽은|진한|수용액|용액|혼합물|폐수|폐액|찌꺼기|시료|미지|불명|고체|분말|펠렛|겔|젤/g,' ');
+  q = q.replace(/\s+/g,' ').trim();
+  return q || normalize(name).replace(/\s+/g,' ').trim();
+}
+function classifyRule(text){
+  const n = normalize(text);
+  const components = extractComponents(text);
+  let flags = [];
+  let danger = null;
+  if(includesAny(n, oxidizingAcidWords) && includesAny(n, organicWords)) danger = '산화성 강산과 유기용매 조합이 감지되었습니다. 화재·폭발 위험이 있으므로 같은 폐액통에 혼합하면 안 됩니다.';
+  if(includesAny(n, bleachWords) && includesAny(n, ammoniaWords)) danger = '차아염소산염과 암모니아/암모늄 조합이 감지되었습니다. 유독성 염소계 가스 발생 위험이 있으므로 절대 혼합 금지입니다.';
+  if(includesAny(n, bleachWords) && includesAny(n, acidWords)) danger = '차아염소산염과 산성 물질 조합이 감지되었습니다. 염소 가스 발생 위험이 있으므로 절대 혼합 금지입니다.';
+  if(includesAny(n, cyanideWords) && includesAny(n, acidWords)) danger = '시안화물과 산성 물질 조합이 감지되었습니다. 매우 유독한 가스 발생 위험이 있으므로 즉시 안전관리자에게 문의해야 합니다.';
+  if(includesAny(n, sulfideWords) && includesAny(n, acidWords)) danger = '황화물과 산성 물질 조합이 감지되었습니다. 황화수소 발생 위험이 있으므로 절대 혼합 금지입니다.';
+  if(danger) return {type:'dangerMix', label:'혼합 금지 / 안전관리자 확인', confidence:.99, reason:danger, ambiguous:false, components, flags:['혼합금지','고위험']};
+
+  let best = {type:'unknown', label:'판정 보류', confidence:.35, reason:'내장 규칙만으로는 성상과 성분을 확정하기 어렵습니다.', components, flags:[]};
+  for(const item of known){
+    const hit = item.keys.some(k=>n.includes(k.toLowerCase()));
+    if(hit && item.confidence > best.confidence) best = {...item, components, flags:[]};
+  }
+  if(includesAny(n, ['solid','고체','pellet','펠렛','powder','분말','침전','gel','겔','filter','필터'])) flags.push('고체/유동성');
+  if(includesAny(n, ['aqueous','수용액','solution','용액'])) flags.push('수용액');
+  if(includesAny(n, vagueWords)) { flags.push('애매한 입력'); best.confidence = Math.min(best.confidence, .62); }
+  if(components.length > 1) { flags.push('복수 성분'); if(best.confidence < .99) best.confidence = Math.min(best.confidence, .72); }
+  best.ambiguous = best.confidence < .76 || best.type === 'unknown' || flags.includes('애매한 입력');
+  best.flags = flags;
+  return best;
+}
+
+function typeClass(type){ return ({organic:'organic',acid:'acid',inorganic:'inorganic',solid:'solid',dangerMix:'dangerMix',unknown:'unknown'}[type] || 'unknown'); }
+function disposalText(type){
+  const common = '최종 배출 전 반드시 학교/연구실 폐기물 지침, MSDS Section 13, 안전관리자 지시를 확인하세요.';
+  if(type==='organic') return `유기 폐액통 후보입니다. 할로겐/비할로겐 분리 기준이 있는 실험실이면 해당 기준을 우선 적용하세요. ${common}`;
+  if(type==='acid') return `산성 폐액통 후보입니다. 유기용매나 금속염과 섞인 경우 별도 확인이 필요합니다. ${common}`;
+  if(type==='inorganic') return `무기 폐액통 후보입니다. 중금속염 또는 강염기성 물질이면 기관 지정 용기를 우선 확인하세요. ${common}`;
+  if(type==='solid') return `액체 폐액통에 바로 넣지 말고, 고체/오염 소모품/겔 폐기물 전용 수거 기준을 확인하세요. ${common}`;
+  if(type==='dangerMix') return `혼합 배출하지 마세요. 용기를 분리하고, 냄새·발열·가스 발생이 있으면 즉시 현장을 벗어나 안전관리자에게 알리세요.`;
+  return `성분이 불명확하므로 임의 배출하지 말고 MSDS와 안전관리자 확인 후 분리 배출하세요.`;
+}
+function koshaLink(q){ return 'https://msds.kosha.or.kr/MSDSInfo/kcic/english/msdssearch.do?searchKeyword=' + encodeURIComponent(q); }
+function pubchemCompoundLink(cid){ return cid ? `https://pubchem.ncbi.nlm.nih.gov/compound/${cid}` : 'https://pubchem.ncbi.nlm.nih.gov/'; }
+
+async function fetchJSON(url){ const r = await fetch(url); if(!r.ok) throw new Error(`${r.status} ${r.statusText}`); return await r.json(); }
+async function lookupPubChemOne(name){
+  const q = cleanChemicalName(name);
+  const cidUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(q)}/cids/JSON`;
+  const cidData = await fetchJSON(cidUrl);
+  const cid = cidData?.IdentifierList?.CID?.[0];
+  if(!cid) throw new Error('CID 없음');
+  const propUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/property/MolecularFormula,IUPACName,CanonicalSMILES/JSON`;
+  const propData = await fetchJSON(propUrl);
+  const p = propData?.PropertyTable?.Properties?.[0] || {};
+  let ghs = {texts:[], tags:[]};
+  try{
+    const ghsUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug_view/data/compound/${cid}/JSON/?heading=GHS%20Classification`;
+    const ghsData = await fetchJSON(ghsUrl);
+    ghs = parseGHS(ghsData);
+  }catch(e){ ghs = {texts:['GHS Classification 항목을 자동으로 가져오지 못했습니다. PubChem 원문 또는 MSDS를 확인하세요.'], tags:[]}; }
+  return {query:name, normalized:q, cid, formula:p.MolecularFormula||'', iupac:p.IUPACName||'', smiles:p.CanonicalSMILES||'', ghs};
+}
+function parseGHS(obj){
+  const texts = [];
+  function walk(x){
+    if(!x) return;
+    if(typeof x === 'string'){
+      const t = x.replace(/\s+/g,' ').trim();
+      if(/H\d{3}|flammable|corrosive|toxic|harmful|irritation|oxid|danger|warning|acute toxicity|skin|eye/i.test(t)) texts.push(t);
+    } else if(Array.isArray(x)) x.forEach(walk);
+    else if(typeof x === 'object') Object.values(x).forEach(walk);
+  }
+  walk(obj);
+  const uniq = [...new Set(texts)].slice(0,12);
+  const joined = uniq.join(' ').toLowerCase();
+  const tags = [];
+  if(/flammable|highly flammable|fire/i.test(joined)) tags.push('인화성');
+  if(/corrosive|skin corrosion|causes severe skin burns/i.test(joined)) tags.push('부식성');
+  if(/toxic|fatal|acute toxicity/i.test(joined)) tags.push('독성');
+  if(/oxid/i.test(joined)) tags.push('산화성');
+  if(/irrit/i.test(joined)) tags.push('자극성');
+  if(/environment|aquatic/i.test(joined)) tags.push('환경유해성');
+  return {texts:uniq, tags:[...new Set(tags)]};
+}
+async function lookupPubChem(text){
+  const components = extractComponents(text).slice(0,3);
+  const out=[];
+  for(const c of components){
+    try{ out.push(await lookupPubChemOne(c)); }
+    catch(e){ out.push({query:c,error:e.message}); }
+  }
+  return out;
+}
+
+const systemPrompt = `너는 학교·연구실 화학 폐기물 1차 분류를 돕는 안전 중심 AI 챗봇이다. 목적은 유기 폐액, 무기 폐액, 산성 폐액, 고체/유동성 폐기물, 혼합 금지/판정 보류를 보수적으로 분류하는 것이다. 반드시 한국어로 답한다. 위험한 중화법, 정확한 투입량, 실험 절차, 위험 혼합 제조 방법을 단계별로 제공하지 않는다. 불확실하면 판정 보류와 안전관리자 확인을 우선한다. PubChem/GHS 정보는 참고자료이며, 최종 근거는 소속 기관 지침과 MSDS Section 13이다. 출력은 반드시 JSON만 작성한다. 키: category, confidence, summary, reasons, warnings, next_steps, sources_needed. category는 organic_waste, inorganic_waste, acid_waste, solid_waste, do_not_mix, unknown 중 하나다.`;
+function buildUserPrompt(userText, rule, pubchem){
+  return `사용자 입력: ${userText}\n\n내장 규칙 1차 판정:\n${JSON.stringify(rule,null,2)}\n\nPubChem 조회 요약:\n${JSON.stringify(pubchem,null,2)}\n\n위 정보를 바탕으로 보수적으로 폐기물 분류를 결정하라. 애매하면 unknown 또는 do_not_mix를 선택하라. 구체적인 화학 처리 레시피는 쓰지 말고, 안전한 확인 절차와 출처 확인 방향만 제시하라.`;
+}
+function currentProvider(){ return $('llmProvider')?.value || 'openai'; }
+function currentProviderLabel(){ return currentProvider()==='gemini' ? 'Gemini' : 'OpenAI'; }
+function defaultModelFor(provider){ return provider==='gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini'; }
+function getStoredKey(provider){ return sessionStorage.getItem(provider==='gemini' ? 'GEMINI_API_KEY' : 'OPENAI_API_KEY') || ''; }
+function getTypedKey(provider){ return (provider==='gemini' ? $('geminiKey').value : $('openaiKey').value).trim(); }
+function updateAIStatus(){
+  const provider = currentProvider();
+  const key = getStoredKey(provider) || getTypedKey(provider);
+  gptPill.textContent = key ? `${currentProviderLabel()} 준비됨` : 'AI 미연결';
+  gptPill.classList.toggle('on', !!key);
+}
+function parseLLMJson(txt){
+  const raw = String(txt||'').trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/```$/,'').trim();
+  try{return JSON.parse(raw);}catch(e){
+    const m = raw.match(/\{[\s\S]*\}/);
+    if(m){ try{return JSON.parse(m[0]);}catch(_){} }
+    return {category:'unknown',confidence:.4,summary:raw || 'AI 응답을 읽을 수 없습니다.',reasons:['JSON 파싱 실패'],warnings:['AI 응답 형식이 불안정합니다.'],next_steps:['MSDS와 안전관리자 확인'],sources_needed:['KOSHA MSDS','PubChem']};
+  }
+}
+async function callOpenAI(userText, rule, pubchem){
+  const key = getStoredKey('openai') || getTypedKey('openai');
+  if(!key) throw new Error('OpenAI API Key가 입력되지 않았습니다. OpenAI GPT를 쓰려면 OpenAI 키를 입력하세요. Gemini 키와는 호환되지 않습니다.');
+  const model = $('model').value.trim() || 'gpt-4o-mini';
+  gptPill.textContent = 'OpenAI 호출 중'; gptPill.classList.add('on');
+  const body = {
+    model,
+    messages:[
+      {role:'system', content: systemPrompt},
+      {role:'user', content: buildUserPrompt(userText, rule, pubchem)}
+    ],
+    temperature:0.15,
+    response_format:{type:'json_object'}
+  };
+  const res = await fetch('https://api.openai.com/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+    body:JSON.stringify(body)
+  });
+  if(!res.ok){
+    const msg = await res.text().catch(()=>res.statusText);
+    throw new Error(`OpenAI API 오류: ${res.status} ${msg.slice(0,260)}`);
+  }
+  const data = await res.json();
+  const txt = data?.choices?.[0]?.message?.content || '';
+  return parseLLMJson(txt);
+}
+async function callGemini(userText, rule, pubchem){
+  const key = getStoredKey('gemini') || getTypedKey('gemini');
+  if(!key) throw new Error('Gemini API Key가 입력되지 않았습니다. Gemini를 쓰려면 Google AI Studio에서 발급한 Gemini 키를 입력하세요. OpenAI 키와는 호환되지 않습니다.');
+  const model = $('model').value.trim() || 'gemini-2.5-flash';
+  gptPill.textContent = 'Gemini 호출 중'; gptPill.classList.add('on');
+  const body = {
+    system_instruction:{parts:[{text:systemPrompt}]},
+    contents:[{role:'user',parts:[{text:buildUserPrompt(userText, rule, pubchem)}]}],
+    generationConfig:{temperature:0.15,responseMimeType:'application/json'}
+  };
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)
+  });
+  if(!res.ok){
+    const msg = await res.text().catch(()=>res.statusText);
+    throw new Error(`Gemini API 오류: ${res.status} ${msg.slice(0,260)}`);
+  }
+  const data = await res.json();
+  const txt = data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('\n') || '';
+  return parseLLMJson(txt);
+}
+async function callLLM(userText, rule, pubchem){
+  return currentProvider()==='gemini' ? callGemini(userText, rule, pubchem) : callOpenAI(userText, rule, pubchem);
+}
+function mapLLMCategory(cat){
+  return ({organic_waste:['organic','유기 폐액'],inorganic_waste:['inorganic','무기 폐액'],acid_waste:['acid','산성 폐액'],solid_waste:['solid','고체·유동성 폐기물'],do_not_mix:['dangerMix','혼합 금지'],unknown:['unknown','판정 보류']})[cat] || ['unknown','판정 보류'];
+}
+
+function addMsg(kind, html){
+  const div = document.createElement('div'); div.className = 'msg '+kind;
+  div.innerHTML = kind==='bot' ? `<div class="avatar">🤖</div><div class="bubble">${html}</div>` : `<div class="bubble">${escapeHTML(html)}</div>`;
+  chat.appendChild(div); chat.scrollTop = chat.scrollHeight;
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+function loadingMsg(){ addMsg('bot', `<span class="loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span> 판정 중...</span>`); return chat.lastElementChild; }
+function tagsHTML(tags){ return (tags||[]).map(t=>`<span class="tag ${/혼합|위험|인화|부식|독성|산화/.test(t)?'red':/수용액|애매/.test(t)?'yellow':'blue'}">${escapeHTML(t)}</span>`).join(' '); }
+function renderPubChem(pubchem){
+  if(!pubchem || !pubchem.length) return '';
+  return pubchem.map(p=>{
+    if(p.error) return `<div class="resultBox unknown"><h4>PubChem 조회 실패: ${escapeHTML(p.query)}</h4><p class="mini">${escapeHTML(p.error)}</p><div class="links"><a target="_blank" rel="noreferrer" href="https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(p.query)}">PubChem에서 직접 검색</a><a target="_blank" rel="noreferrer" href="${koshaLink(p.query)}">KOSHA MSDS 검색</a></div></div>`;
+    const ghsText = (p.ghs?.texts||[]).slice(0,4).map(x=>`• ${escapeHTML(x)}`).join('<br>');
+    return `<div class="resultBox safe"><h4>PubChem: ${escapeHTML(p.query)} <span class="tag green">CID ${p.cid}</span></h4><p><b>분자식</b> ${escapeHTML(p.formula||'-')}<br><b>IUPAC</b> ${escapeHTML(p.iupac||'-')}</p>${tagsHTML(p.ghs?.tags)}<p class="mini">${ghsText || 'GHS 요약 없음 또는 자동 추출 실패'}</p><div class="links"><a target="_blank" rel="noreferrer" href="${pubchemCompoundLink(p.cid)}">PubChem 원문</a><a target="_blank" rel="noreferrer" href="${koshaLink(p.query)}">KOSHA MSDS 확인</a></div></div>`;
+  }).join('');
+}
+function renderRule(rule){
+  return `<div class="resultBox ${typeClass(rule.type)}"><h4>1차 규칙 판정: ${escapeHTML(rule.label)} <span class="tag">신뢰도 ${Math.round(rule.confidence*100)}%</span></h4><p>${escapeHTML(rule.reason)}</p>${tagsHTML(rule.flags)}<p>${escapeHTML(disposalText(rule.type))}</p></div>`;
+}
+function renderLLM(llm){
+  const [type,label] = mapLLMCategory(llm.category);
+  const reasons = (llm.reasons||[]).map(x=>`• ${escapeHTML(x)}`).join('<br>');
+  const warnings = (llm.warnings||[]).map(x=>`• ${escapeHTML(x)}`).join('<br>');
+  const steps = (llm.next_steps||[]).map(x=>`• ${escapeHTML(x)}`).join('<br>');
+  return `<div class="resultBox ${typeClass(type)}"><h4>AI API 보수 판정: ${escapeHTML(label)} <span class="tag purple">LLM 기반</span> <span class="tag">신뢰도 ${Math.round((llm.confidence||.5)*100)}%</span></h4><p>${escapeHTML(llm.summary||'')}</p>${reasons?`<p><b>근거</b><br>${reasons}</p>`:''}${warnings?`<p><b>경고</b><br>${warnings}</p>`:''}${steps?`<p><b>다음 확인</b><br>${steps}</p>`:''}</div>`;
+}
+function addLog(text, finalLabel, source){
+  const row = {time:new Date().toLocaleString(), input:text, label:finalLabel, source}; wasteLog.unshift(row); renderLog();
+}
+function renderLog(){
+  logCount.textContent = wasteLog.length+'건';
+  logEl.innerHTML = wasteLog.length ? wasteLog.map(x=>`<div class="logItem"><b>${escapeHTML(x.label)}</b><br>${escapeHTML(x.input)}<br><span class="mini">${escapeHTML(x.time)} · ${escapeHTML(x.source)}</span></div>`).join('') : '<p class="mini">아직 기록이 없습니다.</p>';
+}
+async function handleSend(){
+  const text = input.value.trim(); if(!text) return;
+  addMsg('user', text); input.value='';
+  const load = loadingMsg();
+  let rule = classifyRule(text), pubchem = [], llm = null, gptErr = null;
+  try{
+    if($('usePubChem').checked){
+      pubchemPill.textContent = 'PubChem 조회 중'; pubchemPill.classList.add('on');
+      pubchem = await lookupPubChem(text);
+      pubchemPill.textContent = 'PubChem 완료';
+    }
+    const mode = $('llmMode').value;
+    const shouldGPT = $('useGPT').checked && mode !== 'off' && (mode==='always' || rule.ambiguous);
+    if(shouldGPT){ llm = await callLLM(text, rule, pubchem); gptPill.textContent = currentProviderLabel() + ' 완료'; }
+    else { updateAIStatus(); }
+  }catch(e){ gptErr = e.message; }
+  const finalLabel = llm ? mapLLMCategory(llm.category)[1] : rule.label;
+  const source = llm ? ('규칙+PubChem+' + currentProviderLabel()) : (pubchem.length ? '규칙+PubChem' : '규칙');
+  let html = `${renderRule(rule)}${renderPubChem(pubchem)}${llm?renderLLM(llm):''}`;
+  if(gptErr) html += `<div class="resultBox unknown"><h4>AI 연결 안내</h4><p>${escapeHTML(gptErr)}</p><p class="mini">키가 없거나 브라우저에서 직접 API 호출이 막힌 경우, 규칙/PubChem 판정만 사용하세요. 공개 배포용은 서버리스 프록시 방식이 더 안전합니다.</p></div>`;
+  html += `<div class="links"><a target="_blank" rel="noreferrer" href="${koshaLink(text)}">KOSHA MSDS로 최종 확인</a><a target="_blank" rel="noreferrer" href="https://pubchem.ncbi.nlm.nih.gov/#query=${encodeURIComponent(normalize(text))}">PubChem 검색</a></div>`;
+  load.querySelector('.bubble').innerHTML = html;
+  chat.scrollTop = chat.scrollHeight;
+  addLog(text, finalLabel, source);
+}
+
+sendBtn.addEventListener('click', handleSend);
+input.addEventListener('keydown', e=>{ if(e.key==='Enter') handleSend(); });
+$('saveKeyBtn').addEventListener('click',()=>{
+  const provider = currentProvider();
+  const k = getTypedKey(provider);
+  if(k){
+    sessionStorage.setItem(provider==='gemini' ? 'GEMINI_API_KEY' : 'OPENAI_API_KEY', k);
+    sessionStorage.setItem('LLM_PROVIDER', provider);
+    updateAIStatus();
+    alert(currentProviderLabel() + ' API 키를 이 브라우저 세션에만 임시 저장했습니다.');
+  } else {
+    alert(currentProviderLabel() + ' API 키 입력칸이 비어 있습니다.');
+  }
+});
+$('clearKeyBtn').addEventListener('click',()=>{
+  sessionStorage.removeItem('OPENAI_API_KEY');
+  sessionStorage.removeItem('GEMINI_API_KEY');
+  $('openaiKey').value=''; $('geminiKey').value='';
+  updateAIStatus();
+});
+$('copyLogBtn').addEventListener('click',async()=>{ const txt=wasteLog.map(x=>`[${x.time}] ${x.input} → ${x.label} (${x.source})`).join('\n'); await navigator.clipboard.writeText(txt||''); alert('라벨 로그를 복사했습니다.');});
+$('clearLogBtn').addEventListener('click',()=>{wasteLog=[]; renderLog();});
+document.querySelectorAll('.sample').forEach(b=>b.addEventListener('click',()=>{input.value=b.textContent; input.focus();}));
+
+renderLog();
+addMsg('bot', `안녕하세요. 저는 <b>LabLAbE AI Hybrid</b>입니다. 물질명을 입력하면 먼저 내장 규칙으로 분류하고, PubChem에서 위험성 정보를 가져온 뒤, 애매한 경우 선택한 AI API(OpenAI GPT 또는 Google Gemini)에 넘겨 보수적으로 재판정합니다.\n\n예시: <span class="kbd">질산 + 에탄올</span>, <span class="kbd">갈색 반응 혼합물</span>, <span class="kbd">수산화나트륨 펠렛</span>`);
+const savedProvider = sessionStorage.getItem('LLM_PROVIDER');
+if(savedProvider && $('llmProvider')) $('llmProvider').value = savedProvider;
+$('llmProvider').addEventListener('change',()=>{
+  const p=currentProvider();
+  $('model').value = defaultModelFor(p);
+  sessionStorage.setItem('LLM_PROVIDER', p);
+  updateAIStatus();
+});
+updateAIStatus();
+</script>
+</body>
+</html>
